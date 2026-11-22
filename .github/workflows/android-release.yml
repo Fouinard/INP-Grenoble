@@ -30,11 +30,14 @@ jobs:
                   distribution: temurin
                   java-version: 17
 
-            - name: Check Android SDK
+            # Installation de l'Android SDK
+            - name: Setup Android SDK
               run: |
-                echo "ANDROID_HOME=$ANDROID_HOME"
-                adb version
-                sdkmanager --version
+                yes | sdkmanager --licenses
+                sdkmanager --install \
+                  "platform-tools" \
+                  "platforms;android-35" \
+                  "build-tools;35.0.0"
 
             # Installation des dépendances
             - name: Install dependencies
