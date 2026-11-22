@@ -14,6 +14,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Toast from "react-native-toast-message";
+import DeveloperGestureProvider from "@/features/dev/DeveloperGestureProvider";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -48,7 +49,7 @@ export default function RootLayout() {
                         } else {
                             route = defaultRoute;
                         }
-                        
+
                     } catch (error) {
                         Logger.error("Error in prepareApp: Failed to fetch legals manifest", error);
                         route = defaultRoute;
@@ -74,19 +75,21 @@ export default function RootLayout() {
     return (
         <StartupProvider onReady={() => SplashScreen.hideAsync()}>
             <QueryClientProvider client={queryClient}>
-                <View className="flex-1 max-w-screen" style={{ backgroundColor: "#121212" }}>
-                    <ModalProvider>
-                        <Stack
-                            screenOptions={{
-                                headerShown: false,
-                                contentStyle: { backgroundColor: "#121212" }
-                            }}
-                        />
-                        <Redirect href={initialRoute as RelativePathString} />
-                    </ModalProvider>
+                <DeveloperGestureProvider>
+                    <View className="flex-1 max-w-screen" style={{ backgroundColor: "#121212" }}>
+                        <ModalProvider>
+                            <Stack
+                                screenOptions={{
+                                    headerShown: false,
+                                    contentStyle: { backgroundColor: "#121212" }
+                                }}
+                            />
+                            <Redirect href={initialRoute as RelativePathString} />
+                        </ModalProvider>
                         <BottomNavBar />
                         <Toast config={toastConfig} />
-                </View>
+                    </View>
+                </DeveloperGestureProvider>
             </QueryClientProvider>
         </StartupProvider>
     );

@@ -17,6 +17,9 @@ export default function () {
             <Link href="/startup">
                 <Text className="text-text">Aller à /startup</Text>
             </Link>
+            <Link href="/router">
+                <Text className="text-text">Aller au router</Text>
+            </Link>
             <Pressable onPress={async () => {
                 Logger.info("Clearing class selection");
                 await StorageManager.Default.remove("ADEClassTreeList");
