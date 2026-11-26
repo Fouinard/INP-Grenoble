@@ -1,5 +1,4 @@
 import EyeIcon from "@/assets/icons/eyeicon.svg";
-import { useStartupContext } from "@/shared/components/contexts/StartupContext";
 import { ADEApi } from "@/shared/services/ade/adeApi";
 import { SessionManager } from "@/shared/services/ade/session/SessionManager";
 import Logger from "@/shared/services/logger/Logger";
@@ -7,20 +6,22 @@ import { StorageManager } from "@/shared/services/storage/storage";
 import colors from "@/styles/colors";
 import { Checkbox } from "expo-checkbox";
 import { Link, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import Toast from "react-native-toast-message";
 
 export default function () {
-    Logger.info("\n\nNavigated to Startup Screen\n\n");
     const router = useRouter();
     const [privacyChecked, setPrivacyChecked] = useState(false);
     const [termsChecked, setTermsChecked] = useState(false);
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [hiddenPassword, setHiddenPassword] = useState(true);
-    const setStartupReady = useStartupContext();
-    setStartupReady();
+
+    useEffect(() => {
+        Logger.info("\n\nNavigated to Startup Screen\n\n");
+    }, []);
+
     return (
         <ScrollView className="flex-1 pt-16 bg-bg px-5">
             <Text className="text-text text-3xl font-semibold h-32">

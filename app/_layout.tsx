@@ -1,7 +1,7 @@
 import { LegalsUpdater } from "@/features/legals/LegalsUpdater";
 import BottomNavBar from "@/shared/components/BottomNavBar";
 import { ModalProvider } from "@/shared/components/contexts/ModalContext";
-import { StartupProvider } from "@/shared/components/contexts/StartupContext";
+import { StartupProvider, useStartup } from "@/shared/components/contexts/StartupContext";
 import Logger from "@/shared/services/logger/Logger";
 import { StorageManager } from "@/shared/services/storage/storage";
 import { queryClient } from "@/shared/utils/queryClient";
@@ -14,9 +14,22 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Toast from "react-native-toast-message";
-import DeveloperGestureProvider from "@/features/dev/DeveloperGestureProvider";
 
 SplashScreen.preventAutoHideAsync();
+
+function AppStack({ targetScreen }: { targetScreen: string }) {
+    const { markScreenReady } = useStartup();
+    return (
+        <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#121212" } }}
+            screenListeners={({ route }) => ({
+                focus: () => {
+                    if (route.name === targetScreen) markScreenReady();
+                },
+            })}
+        />
+    );
+}
 
 export default function RootLayout() {
     const [dbReady, setDbReady] = useState(false);
@@ -75,21 +88,14 @@ export default function RootLayout() {
     return (
         <StartupProvider onReady={() => SplashScreen.hideAsync()}>
             <QueryClientProvider client={queryClient}>
-                <DeveloperGestureProvider>
-                    <View className="flex-1 max-w-screen" style={{ backgroundColor: "#121212" }}>
-                        <ModalProvider>
-                            <Stack
-                                screenOptions={{
-                                    headerShown: false,
-                                    contentStyle: { backgroundColor: "#121212" }
-                                }}
-                            />
-                            <Redirect href={initialRoute as RelativePathString} />
-                        </ModalProvider>
-                        <BottomNavBar />
-                        <Toast config={toastConfig} />
-                    </View>
-                </DeveloperGestureProvider>
+                <View className="flex-1 max-w-screen" style={{ backgroundColor: "#121212" }}>
+                    <ModalProvider>
+                        <AppStack targetScreen={initialRoute.split("?")[0]} />
+                        <Redirect href={initialRoute as RelativePathString} />
+                    </ModalProvider>
+                    <BottomNavBar />
+                    <Toast config={toastConfig} />
+                </View>
             </QueryClientProvider>
         </StartupProvider>
     );

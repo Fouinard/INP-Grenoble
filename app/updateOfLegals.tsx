@@ -1,25 +1,19 @@
 import { LegalsUpdater } from "@/features/legals/LegalsUpdater";
-import { useStartupContext } from "@/shared/components/contexts/StartupContext";
 import Logger from "@/shared/services/logger/Logger";
 import colors from "@/styles/colors";
 import { Checkbox } from "expo-checkbox";
 import { Link, useLocalSearchParams } from "expo-router";
 import { reloadAsync } from "expo-updates";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
 
 export default function () {
     const [termsChecked, setTermsChecked] = useState(false);
     const [privacyChecked, setPrivacyChecked] = useState(false);
-    const setStartupReady = useStartupContext();
     const { _cguUpdated, _privacyUpdated } = useLocalSearchParams<{ _cguUpdated: string; _privacyUpdated: string }>();
     const cguUpdated = _cguUpdated == "true";
     const privacyUpdated = _privacyUpdated == "true";
-
-    useEffect(() => {
-        setStartupReady();
-    }, [setStartupReady]);
 
     return (
         <ScrollView className="flex-1 pt-16 bg-bg px-5">
