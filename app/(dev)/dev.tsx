@@ -1,9 +1,9 @@
+import Logger from "@/shared/services/logger/Logger";
 import { StorageManager } from "@/shared/services/storage/storage";
 import { Link, router } from "expo-router";
+import * as Updates from "expo-updates";
 import { Pressable, Text, View } from "react-native";
 import Toast from "react-native-toast-message";
-import * as Updates from "expo-updates";
-import Logger from "@/shared/services/logger/Logger";
 
 export default function () {
     return (
@@ -42,6 +42,11 @@ export default function () {
                 Updates.reloadAsync()
             }}>
                 <Text className="text-text">Désactiver le mode développeur</Text>
+            </Pressable>
+            <Pressable onPress={async () => {
+                StorageManager.Default.clearAll();
+            }}>
+                <Text className="text-text">Vider le local storage</Text>
             </Pressable>
 
         </View>

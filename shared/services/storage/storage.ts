@@ -36,17 +36,17 @@ export class StorageManager {
     public static Default = {
         async set<T = any>(key: string, value: T): Promise<void> {
             try {
-                Logger.info(`[AsyncStorage] Setting value for key: ${key}`);
+                Logger.info(`[DefaultStorage] Setting value for key: ${key}`);
                 const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
                 await AsyncStorage.setItem(key, stringValue);
             } catch (error) {
-                Logger.error(`[AsyncStorage] Error writing (${key}):`, error);
+                Logger.error(`[DefaultStorage] Error writing (${key}):`, error);
             }
         },
 
         async get<T = any>(key: string): Promise<T | null> {
             try {
-                Logger.info(`[AsyncStorage] Reading value for key: ${key}`);
+                Logger.info(`[DefaultStorage] Reading value for key: ${key}`);
                 const value = await AsyncStorage.getItem(key);
                 if (value === null) return null;
 
@@ -63,7 +63,7 @@ export class StorageManager {
 
         async remove(key: string): Promise<void> {
             try {
-                Logger.info(`[AsyncStorage] Removing value for key: ${key}`);
+                Logger.info(`[DefaultStorage] Removing value for key: ${key}`);
                 await AsyncStorage.removeItem(key);
             } catch (error) {
                 Logger.error(`[DefaultStorage] Error removing (${key}):`, error);
@@ -72,8 +72,11 @@ export class StorageManager {
 
         async clearAll(): Promise<void> {
             try {
-                Logger.info(`[AsyncStorage] Clearing all values.`);
-                await AsyncStorage.clear();
+                Logger.info(`[DefaultStorage] Clearing all values.`);
+                const keys = await AsyncStorage.getAllKeys();
+                await AsyncStorage.multiRemove(keys);
+                Logger.info(`[DefaultStorage] keys: ${keys.join(', ')} cleared.`);
+                    
             } catch (error) {
                 Logger.error(`[DefaultStorage] Error clearing everything:`, error);
             }

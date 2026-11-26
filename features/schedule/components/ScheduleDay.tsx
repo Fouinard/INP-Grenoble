@@ -1,5 +1,5 @@
 import Logger from "@/shared/services/logger/Logger";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
 import useSchedule from "../hooks/useScheduleDay";
 import { SchedulePeriod } from "../types";
@@ -11,9 +11,11 @@ export default memo(function ScheduleDay({ date }: { date: Date }) {
     const { data, isLoading, refetch } = useSchedule(date);
     const [refreshing, setRefreshing] = useState(false);
     Logger.info("Rendering ScheduleDay component", { date });
+    const hasRefreshedRef = useRef(false);
 
     const handleRefresh = useCallback(async () => {
         setRefreshing(true);
+        hasRefreshedRef.current = true;
         try {
             Logger.info("Refreshing schedule day", { date });
             await refetch();

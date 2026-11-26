@@ -1,7 +1,7 @@
 import { LegalsUpdater } from "@/features/legals/LegalsUpdater";
 import BottomNavBar from "@/shared/components/BottomNavBar";
 import { ModalProvider } from "@/shared/components/contexts/ModalContext";
-import { StartupProvider } from "@/shared/components/contexts/StartupContext";
+import { StartupProvider, useStartup } from "@/shared/components/contexts/StartupContext";
 import Logger from "@/shared/services/logger/Logger";
 import { StorageManager } from "@/shared/services/storage/storage";
 import { queryClient } from "@/shared/utils/queryClient";
@@ -16,6 +16,20 @@ import { View } from "react-native";
 import Toast from "react-native-toast-message";
 
 SplashScreen.preventAutoHideAsync();
+
+function AppStack({ targetScreen }: { targetScreen: string }) {
+    const { markScreenReady } = useStartup();
+    return (
+        <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#121212" } }}
+            screenListeners={({ route }) => ({
+                focus: () => {
+                    if (route.name === targetScreen) markScreenReady();
+                },
+            })}
+        />
+    );
+}
 
 export default function RootLayout() {
     const [dbReady, setDbReady] = useState(false);
@@ -48,7 +62,7 @@ export default function RootLayout() {
                         } else {
                             route = defaultRoute;
                         }
-                        
+
                     } catch (error) {
                         Logger.error("Error in prepareApp: Failed to fetch legals manifest", error);
                         route = defaultRoute;
@@ -76,16 +90,11 @@ export default function RootLayout() {
             <QueryClientProvider client={queryClient}>
                 <View className="flex-1 max-w-screen" style={{ backgroundColor: "#121212" }}>
                     <ModalProvider>
-                        <Stack
-                            screenOptions={{
-                                headerShown: false,
-                                contentStyle: { backgroundColor: "#121212" }
-                            }}
-                        />
+                        <AppStack targetScreen={initialRoute.split("?")[0]} />
                         <Redirect href={initialRoute as RelativePathString} />
                     </ModalProvider>
-                        <BottomNavBar />
-                        <Toast config={toastConfig} />
+                    <BottomNavBar />
+                    <Toast config={toastConfig} />
                 </View>
             </QueryClientProvider>
         </StartupProvider>

@@ -1,21 +1,17 @@
-import { useStartupContext } from "@/shared/components/contexts/StartupContext";
+import Logger from "@/shared/services/logger/Logger";
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 import PagerView, { type PagerViewRef } from '@expo/ui/community/pager-view';
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import ScheduleDay from "../components/ScheduleDay";
 import useSchedulePager from "../hooks/useSchedulePager";
-import Logger from "@/shared/services/logger/Logger";
 
 export default function ScheduleScreen() {
     Logger.info("Rendering ScheduleScreen");
-    const setStartupReady = useStartupContext();
     const { currentDate, displayedDate, pager } = useSchedulePager();
     const pagerRef = useRef<PagerViewRef>(null);
     const [timePickerShow, setTimePickerShow] = useState(false);
-    useEffect(() => {
-        setStartupReady();
-    });
+
     return (
         <View className="flex-1 pt-16 bg-bg px-5">
             {timePickerShow && (

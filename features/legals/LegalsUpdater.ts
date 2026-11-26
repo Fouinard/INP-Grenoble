@@ -7,9 +7,17 @@ export class LegalsUpdater {
     private static remoteManifestUrl = "https://cdn.fouinard.fr/CPPocket/manifest.json";
     static async getLocalManifest() {
         const manifest = await StorageManager.Default.get("legalsManifest");
-        if (!manifest) return {
-            manifestId: "no-manifest",
-        } as Manifest
+        if (!manifest) {
+            try {
+                const remoteManifest = await this.getRemoteManifest();
+                await this.setLocalManifest(remoteManifest);
+                return remoteManifest;
+            } catch (error) {
+                return {
+                    manifestId: "no-manifest",
+                } as Manifest;
+            }
+        }
         return manifest as Manifest
     }
 
