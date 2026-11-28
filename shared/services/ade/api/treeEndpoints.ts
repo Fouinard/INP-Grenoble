@@ -1,3 +1,5 @@
+import { AppError } from "@/shared/errors/AppError";
+import { httpRequest } from "@/shared/utils/http";
 import Logger from "../../logger/Logger";
 import { ADESessionParams } from "../types/session.types";
 import { TreeExpandParams, TreeRequestParams, TreeRequestResponse } from "../types/tree.types";
@@ -10,7 +12,7 @@ export async function expandTreeNode(params: TreeExpandParams): Promise<TreeRequ
     const key = params.nodeType === "category" ? "category" : "branchId";
     let step = `${key}=${params.nodeId}&expand=false&forceLoad=false&reload=false&scroll=0`
 
-    const response = await fetch(
+    const response = await httpRequest(
         `${baseUrl}/jsp/standard/gui/tree.jsp?${step}`,
         {
             headers: {
@@ -25,11 +27,12 @@ export async function expandTreeNode(params: TreeExpandParams): Promise<TreeRequ
         }
     );
 
-    if (!response.ok) {
-        Logger.error(`Failed to expand ${params.nodeType} (id = ${params.nodeId}): ${response.statusText}`);
+    let buffer: ArrayBuffer;
+    try {
+        buffer = await response.arrayBuffer();
+    } catch (e) {
+        throw new AppError('NETWORK', 'Failed to read response body', {cause: e});
     }
-
-    const buffer = await response.arrayBuffer();
 
     return { currentUrl: `${baseUrl}/jsp/standard/gui/tree.jsp?${step}`, htmlResponseBuffer: buffer };
 }
@@ -39,7 +42,7 @@ export async function selectTreeNode(params: TreeRequestParams): Promise<TreeReq
     const baseUrl = buildBaseUrl(params);
     let step = `selectId=${params.nodeId}&reset=false&forceLoad=false&scroll=0`
 
-    const response = await fetch(
+    const response = await httpRequest(
         `${baseUrl}/jsp/standard/gui/tree.jsp?${step}`,
         {
             headers: {
@@ -55,11 +58,12 @@ export async function selectTreeNode(params: TreeRequestParams): Promise<TreeReq
         }
     );
 
-    if (!response.ok) {
-        Logger.error(`Failed to select node (id = ${params.nodeId}): ${response.statusText}`);
+    let buffer: ArrayBuffer;
+    try {
+        buffer = await response.arrayBuffer();
+    } catch (e) {
+        throw new AppError('NETWORK', 'Failed to read response body', {cause: e});
     }
-
-    const buffer = await response.arrayBuffer();
 
     return { currentUrl: `${baseUrl}/jsp/standard/gui/tree.jsp?${step}`, htmlResponseBuffer: buffer };
 }
@@ -68,7 +72,7 @@ export async function fetchTreeRootEndpoint(params: ADESessionParams): Promise<T
     Logger.info(`Fetching tree root endpoint`);
     const baseUrl = buildBaseUrl(params);
 
-    const response = await fetch(
+    const response = await httpRequest(
         `${baseUrl}/jsp/standard/gui/tree.jsp`,
         {
             headers: {
@@ -83,11 +87,12 @@ export async function fetchTreeRootEndpoint(params: ADESessionParams): Promise<T
         }
     );
 
-    if (!response.ok) {
-        Logger.error(`Failed to fetch tree root: ${response.statusText}`);
+    let buffer: ArrayBuffer;
+    try {
+        buffer = await response.arrayBuffer();
+    } catch (e) {
+        throw new AppError('NETWORK', 'Failed to read response body', {cause: e});
     }
-
-    const buffer = await response.arrayBuffer();
 
     return { currentUrl: `${baseUrl}/jsp/standard/gui/tree.jsp`, htmlResponseBuffer: buffer };
 }

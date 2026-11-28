@@ -1,10 +1,11 @@
+import { AppError } from '@/shared/errors/AppError';
 import { StorageManager } from '@/shared/services/storage/storage';
 import { CookieDict, findCookie } from '@/shared/utils/cookies';
+import Logger from '../../logger/Logger';
 import { ADE_DEFAULTS } from '../api/constants';
 import { createSession, valiateSession } from '../api/sessionEndpoints';
 import { expandTreeNode, selectTreeNode } from '../api/treeEndpoints';
 import { ADESessionParams } from '../types/session.types';
-import Logger from '../../logger/Logger';
 
 
 export class SessionManager {
@@ -67,13 +68,17 @@ export class SessionManager {
         try {
             this.cookies = { ...this.cookies, ...await createSession({ credentials: creds }) };
         } catch (error) {
-            throw new Error(`Failed to login: ${error}`);
+            if (error instanceof AppError) {
+                throw error
+            }
         }
 
         try {
             this.cookies = { ...this.cookies, ...await valiateSession({ credentials: creds, cookieString: this.getSessionCookies() }) };
         } catch (error) {
-            throw new Error(`Failed to validate session: ${error}`);
+            if (error instanceof AppError) {
+                throw error
+            }
         }
     }
 
@@ -84,7 +89,7 @@ export class SessionManager {
         const nodeList = nodeListOverride || await StorageManager.Default.get<string[][]>("ADEClassTreeList");
 
         if (!nodeList) {
-            throw new Error("No class tree list found");
+            throw new AppError("NO_SELECTION", 'Tree node list node found in storage')
         }
 
         let referer = `https://${ADE_DEFAULTS.endpoint}/${ADE_DEFAULTS.year}/${ADE_DEFAULTS.location}/${ADE_DEFAULTS.type}/jsp/standard/gui/tree.jsp?forceLoad=false&isDirect=true`
@@ -129,7 +134,7 @@ export class SessionManager {
                 ...(extraParams as any),
             });
         } catch (error) {
-
+            if (!(error instanceof AppError && error.code === "UNAUTHORIZED")) throw error
             this.clearSession();
             await this.login();
 

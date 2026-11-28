@@ -1,4 +1,5 @@
 import EyeIcon from "@/assets/icons/eyeicon.svg";
+import { AppError } from "@/shared/errors/AppError";
 import { ADEApi } from "@/shared/services/ade/adeApi";
 import { SessionManager } from "@/shared/services/ade/session/SessionManager";
 import Logger from "@/shared/services/logger/Logger";
@@ -120,7 +121,7 @@ export default function () {
                 </Pressable>
             </View>
             <Pressable className="mt-10 p-2 border border-text rounded-md w-1/2 self-center" onPress={async () => {
-                Logger.info("Attempting to log in with username: ", username);
+                Logger.info("Attempting to log in");
                 if (!termsChecked) {
                     Logger.warn("User attempted to log in without accepting terms.");
                     return Toast.show({
@@ -140,9 +141,10 @@ export default function () {
                 Toast.hide();
                 try {
                     await ADEApi.Auth.createSession({ username, password });
-                    Logger.info("User logged in successfully: ", username);
+                    Logger.info("User logged in successfully");
                 } catch (error) {
-                    Logger.error("Login failed for user: " + username, error);
+                    if (!(error instanceof AppError && error.code === "AUTH_FAILED")) throw error;
+                    Logger.error("Login failed", error);
                     Toast.show({
                         type: 'error',
                         text2: `Identifiants invalides !`,
