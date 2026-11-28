@@ -1,4 +1,4 @@
-import { ActivityIndicator, Linking } from "react-native"
+import { ActivityIndicator, Linking, TextStyle } from "react-native"
 import { Markdown } from "react-native-remark"
 import { ScrollView, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
@@ -6,6 +6,7 @@ import { fetch } from "expo/fetch"
 import { useState, useEffect } from "react"
 import Logger from "@/shared/services/logger/Logger";
 import { SafeAreaView } from "react-native-safe-area-context";
+import colors from "@/styles/colors";
 
 export default function () {
     Logger.info("\n\nNavigated to Markdown Viewer Screen\n\n");
@@ -35,6 +36,11 @@ export default function () {
                 }
                 <Markdown
                     markdown={markdown}
+                    customStyles={{
+                        text: {
+                            color: colors.text,
+                        } as TextStyle
+                    }}
                     onLinkPress={(url) => {
                         Logger.info("Opening external link from markdown: " + url);
                         Linking.openURL(url)

@@ -3,7 +3,7 @@ export default {
     primary: "var(--primary)",
     semiblack: "rgba(0, 0, 0, 0.38)",
     active: "#434147",
-    accent: "#F0436E",
+    accent: "#f0436e",
     text: "#FFFFFF",
     grey: "#585858"
 }

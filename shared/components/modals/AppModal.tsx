@@ -74,7 +74,7 @@ export function AppModal({
                     style={StyleSheet.absoluteFill}
                     onPress={dismissOnBackdrop ? onRequestClose : undefined}
                 />
-                <View className="bg-white dark:bg-gray-800 p-6 rounded-3xl w-full max-w-sm shadow-xl">
+                <View className="bg-bg p-6 rounded-3xl w-full max-w-sm shadow-xl">
                     <Text className="text-xl font-semibold text-text mb-2">{title}</Text>
                     {message != null && (
                         <Text className="text-base text-gray-500 mb-6">{message}</Text>
@@ -87,9 +87,9 @@ export function AppModal({
                                 <Pressable
                                     key={action.label}
                                     onPress={action.onPress}
-                                    className={`px-4 py-2 rounded-xl ${primary ? button_variant.bg : 'bg-gray-100 dark:bg-gray-700'}`}
+                                    className={`px-4 py-2 rounded-xl ${primary ? button_variant.bg : 'bg-semiblack'}`}
                                 >
-                                    <Text className={`font-medium ${primary ? button_variant.text : 'text-gray-700 dark:text-gray-200'}`}>
+                                    <Text className={`font-medium ${primary ? button_variant.text : 'text-text'}`}>
                                         {action.label}
                                     </Text>
                                 </Pressable>
