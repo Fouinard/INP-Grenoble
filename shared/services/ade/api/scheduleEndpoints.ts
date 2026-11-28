@@ -1,8 +1,9 @@
 import buildIcalQueryParams from "@/shared/services/ade/utils/buildIcalQueryParams";
+import { httpRequest } from "@/shared/utils/http";
 import { getClosestDay } from "@/shared/utils/Time";
+import Logger from "../../logger/Logger";
 import { ADEGetIcalParams } from "../types/schedule.types";
 import { buildBaseUrl } from "./constants";
-import Logger from "../../logger/Logger";
 
 export async function getIcal(params: ADEGetIcalParams): Promise<string> {
 
@@ -18,7 +19,7 @@ export async function getIcal(params: ADEGetIcalParams): Promise<string> {
 
     Logger.info(`Fetching iCal with body params`, bodyParams);
 
-    const response = await fetch(
+    const response = await httpRequest(
         `${baseUrl}/jsp/custom/modules/plannings/ical.jsp`,
         {
             headers: {
@@ -34,11 +35,6 @@ export async function getIcal(params: ADEGetIcalParams): Promise<string> {
         }
     );
     Logger.info(`iCal response: ${response.status} ${response.statusText}`);
-
-    if (!response.ok) {
-        Logger.error(`Failed to get week lessons: ${response.statusText}`);
-        throw new Error(`Failed to get week lessons: ${response.statusText}`);
-    }
 
     const icsText = await response.text();
     return icsText;

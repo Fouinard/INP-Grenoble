@@ -17,6 +17,7 @@ export default function useScheduleDay(date: Date) {
         queryFn: () => ADEApi.Schedule.getIcal(date),
         select,
         staleTime: 15 * 60 * 1000,
+        throwOnError: true
     });
 
     return {

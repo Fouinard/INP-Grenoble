@@ -6,14 +6,27 @@ function getPackage() {
   switch (process.env.APP_VARIANT) {
     case "production":
       return APP_PACKAGE;
+    case "beta":
+      return APP_PACKAGE + ".beta";
     default:
       return APP_PACKAGE + ".dev";
   }
 }
 
+function getAppName(config: Partial<ExpoConfig>) {
+  switch (process.env.APP_VARIANT) {
+    case "production":
+      return config.name;
+    case "beta":
+      return config.name + " (beta)";
+    default:
+      return config.name + " (dev)";
+  }
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: config.name + (process.env.APP_VARIANT === "production" ? "" : " (dev)"),
+  name: getAppName(config),
   android: {
     ...config.android,
     package: getPackage()

@@ -1,3 +1,4 @@
+import { AppError } from "@/shared/errors/AppError";
 import { ADEApi } from "@/shared/services/ade/adeApi";
 import Logger from "@/shared/services/logger/Logger";
 import { StorageManager } from "@/shared/services/storage/storage";
@@ -34,15 +35,17 @@ export function EditLoginsScreen() {
 
         Toast.hide()
         try {
-            await ADEApi.Auth.createSession(credentials)
+            await ADEApi.Auth.createSession(credentials);
+            Logger.info("User logged in successfully");
         } catch (error) {
-            Logger.error("Failed to save credentials, identifiants invalides", error);
+            if (!(error instanceof AppError && error.code === "AUTH_FAILED")) throw error;
+            Logger.error("Login failed", error);
             Toast.show({
-                type: "error",
-                text2: "Identifiants invalides !",
-                position: "bottom",
-            })
-            return
+                type: 'error',
+                text2: `Identifiants invalides !`,
+                position: 'bottom',
+            });
+            return;
         }
 
         await StorageManager.Secure.set("username", credentials.username)
