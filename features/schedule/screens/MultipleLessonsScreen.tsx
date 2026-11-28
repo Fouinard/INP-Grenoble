@@ -10,7 +10,7 @@ export default function MultipleLessonsScreen() {
     
     const data = useScheduleDay(new Date(Number(startTime))).data;
     const displayedDate = data?.date || new Date();
-    Logger.info("Rendering MultipleLessonsScreen", { dateKey, startTime, displayedDate, data });
+    Logger.info("Rendering MultipleLessonsScreen", { dateKey, startTime, displayedDate });
 
     const targetPeriod = data?.periods?.filter(
         l => l.startDate.getTime() === Number(startTime)
