@@ -27,6 +27,7 @@ export async function expandTreeNode(params: TreeExpandParams): Promise<TreeRequ
 
     if (!response.ok) {
         Logger.error(`Failed to expand ${params.nodeType} (id = ${params.nodeId}): ${response.statusText}`);
+        throw new Error(`Failed to expand ${params.nodeType} (id = ${params.nodeId}): ${response.statusText}`);
     }
 
     const buffer = await response.arrayBuffer();
@@ -57,6 +58,7 @@ export async function selectTreeNode(params: TreeRequestParams): Promise<TreeReq
 
     if (!response.ok) {
         Logger.error(`Failed to select node (id = ${params.nodeId}): ${response.statusText}`);
+        throw new Error(`Failed to select node (id = ${params.nodeId}): ${response.statusText}`);
     }
 
     const buffer = await response.arrayBuffer();
@@ -85,6 +87,7 @@ export async function fetchTreeRootEndpoint(params: ADESessionParams): Promise<T
 
     if (!response.ok) {
         Logger.error(`Failed to fetch tree root: ${response.statusText}`);
+        throw new Error(`Failed to fetch tree root: ${response.statusText}`);
     }
 
     const buffer = await response.arrayBuffer();

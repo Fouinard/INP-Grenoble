@@ -37,6 +37,7 @@ export async function getIcal(params: ADEGetIcalParams): Promise<string> {
 
     if (!response.ok) {
         Logger.error(`Failed to get week lessons: ${response.statusText}`);
+        throw new Error(`Failed to get week lessons: ${response.statusText}`);
     }
 
     const icsText = await response.text();

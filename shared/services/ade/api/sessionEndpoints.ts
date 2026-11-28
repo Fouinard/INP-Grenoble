@@ -24,6 +24,7 @@ export async function createSession(params: ADEAuthenticatedParams): Promise<Coo
 
     if (!jsessionid) {
         Logger.error(`Failed to create session: jsessionid: ${jsessionid}; bigipserver: ${bigipserver}`);
+        throw new Error(`Failed to create session: jsessionid: ${jsessionid}; bigipserver: ${bigipserver}`);
     }
 
     return cookies;
@@ -48,6 +49,7 @@ export async function valiateSession(params: ADESessionParams): Promise<CookieDi
 
     if (!response.ok) {
         Logger.error(`Failed to validate session: ${response.statusText}`);
+        throw new Error(`Failed to validate session: ${response.statusText}`);
     }
 
     const fetchedCookies = getCookies(response);
@@ -55,6 +57,7 @@ export async function valiateSession(params: ADESessionParams): Promise<CookieDi
 
     if (!acceswebcookie) {
         Logger.error(`Failed to validate session: acceswebcookie: ${acceswebcookie}; jsessionid: ${params.cookieString}`);
+        throw new Error(`Failed to validate session: acceswebcookie: ${acceswebcookie}; jsessionid: ${params.cookieString}`);
     }
 
     return fetchedCookies;
