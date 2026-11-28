@@ -12,7 +12,8 @@
     },
     "android": {
       "predictiveBackGestureEnabled": false,
-      "package": "com.fouinard.cppocket"
+      "package": "com.fouinard.cppocket",
+      "versionCode": 2
     },
     "web": {
       "output": "static",
