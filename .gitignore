@@ -47,3 +47,5 @@ app-example
 .env
 
 release.keystore
+credentials/
+android.ps1

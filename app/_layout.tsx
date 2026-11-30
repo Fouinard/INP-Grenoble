@@ -13,9 +13,10 @@ import { useFonts } from 'expo-font';
 import { Redirect, RelativePathString, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Toast from "react-native-toast-message";
 export { ErrorBoundary } from "@/shared/components/ErrorBoundary";
+import * as ExpoInAppUpdates from 'expo-in-app-updates';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -43,6 +44,24 @@ export default function RootLayout() {
 
     useEffect(() => {
         const defaultRoute = ["schedule/schedule", "report", "updateOfLegals"][0];
+        async function checkForUpdate() {
+            if (Platform.OS != 'android') {
+                return;
+            }
+
+            try {
+                const updateStarted =
+                    await ExpoInAppUpdates.checkAndStartUpdate(false);
+
+                if (updateStarted) {
+                    Logger.info('Mise à jour lancée');
+                }
+            } catch (error) {
+                Logger.error('Erreur de mise à jour :', error);
+            }
+        }
+
+        checkForUpdate();
         const prepareApp = async () => {
             let route: string = "startup";
             try {
